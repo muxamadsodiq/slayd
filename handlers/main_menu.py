@@ -20,6 +20,7 @@ from handlers import (
     ai_quick,
     file_to_slides,
     info_screens,
+    manual_presentation,
     my_presentations,
     presentation,
     support,
@@ -63,9 +64,9 @@ async def cb_nav(query: CallbackQuery, state: FSMContext) -> None:
 
     try:
         if key == "create":
-            await presentation.start_presentation_flow(chat_msg, state, user_id=user_id)
+            await manual_presentation.start_manual_presentation_flow(chat_msg, state, user_id=user_id)
         elif key == "ai":
-            await ai_quick.start_ai_quick(chat_msg, state, user_id=user_id)
+            await presentation.start_presentation_flow(chat_msg, state, user_id=user_id)
         elif key == "text":
             await text_to_slides.start_text_to_slides(chat_msg, state, user_id=user_id)
         elif key == "file":

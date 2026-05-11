@@ -174,3 +174,105 @@ async def run_generation_pipeline(
                 os.remove(pptx_path)
             except OSError as exc:
                 logger.warning("Could not remove %s: %s", pptx_path, exc)
+
+
+async def run_manual_presentation_pipeline(
+    *,
+    chat_message: Message,
+    bot: Bot,
+    user_id: int,
+    ui_lang: str,
+    topic: str,
+    slides: list[dict],
+    template_id: int,
+    source: str = "manual",
+    count_quota: bool = True,
+    save_record: bool = True,
+) -> bool:
+    loading_msg = await chat_message.answer(t("manual_generating", ui_lang))
+    pptx_path: str | None = None
+    pres_id: int | None = None
+
+    try:
+        if save_record:
+            pres_id = await save_presentation(
+                user_id=user_id,
+                topic=topic,
+                content_lang=ui_lang,
+                slide_count=len(slides),
+                words_per_slide=0,
+                image_interval=0,
+                template_id=template_id,
+                source=source,
+                status="generating",
+            )
+
+        pptx_path = await create_presentation(
+            slides, template_id, topic, with_images=False
+        )
+
+        try:
+            await loading_msg.edit_text(t("done", ui_lang))
+        except Exception:  # noqa: BLE001
+            pass
+
+        caption = t(
+            "manual_result_caption", ui_lang,
+            topic=topic,
+            count=len(slides),
+            template=TEMPLATE_NAMES.get(template_id, "—"),
+        )
+        sent = await bot.send_document(
+            chat_id=chat_message.chat.id,
+            document=FSInputFile(pptx_path),
+            caption=caption,
+        )
+
+        if pres_id and sent.document:
+            await update_presentation_file_id(pres_id, sent.document.file_id)
+
+        if count_quota:
+            await increment_quota(user_id)
+        return True
+
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Manual presentation failed: %s", exc)
+        try:
+            await loading_msg.edit_text(t("error_generic", ui_lang))
+        except Exception:  # noqa: BLE001
+            await chat_message.answer(t("error_generic", ui_lang))
+        return False
+
+    finally:
+        if pptx_path and os.path.exists(pptx_path):
+            try:
+                os.remove(pptx_path)
+            except OSError as exc:
+                logger.warning("Could not remove %s: %s", pptx_path, exc)
+
+
+def sample_slides_for_lang(lang: str) -> tuple[str, list[dict]]:
+    if lang == "ru":
+        topic = "Образец презентации"
+        slides = [
+            {"slide": 1, "title": "Образец презентации", "content": "Это пример готового слайда. Здесь видно, как заголовок, текст и оформление выглядят внутри выбранного шаблона.", "image_prompt": ""},
+            {"slide": 2, "title": "Структура", "content": "У каждого шаблона единая композиция: крупный заголовок сверху, основной текст по центру и аккуратная нумерация внизу слайда.", "image_prompt": ""},
+            {"slide": 3, "title": "Использование", "content": "Если стиль вам подходит, вернитесь в меню и создайте свою презентацию через AI или вручную с этим же шаблоном.", "image_prompt": ""},
+        ]
+        return topic, slides
+    if lang == "en":
+        topic = "Sample Presentation"
+        slides = [
+            {"slide": 1, "title": "Sample Presentation", "content": "This is a ready-made sample slide so you can quickly preview how text and layout look inside the selected template.", "image_prompt": ""},
+            {"slide": 2, "title": "Structure", "content": "Each template keeps a clean structure: strong title placement, readable body text, and balanced spacing across the slide.", "image_prompt": ""},
+            {"slide": 3, "title": "Next Step", "content": "If you like this style, go back to the menu and create your own deck with AI mode or the manual mode using the same template.", "image_prompt": ""},
+        ]
+        return topic, slides
+
+    topic = "Namunaviy taqdimot"
+    slides = [
+        {"slide": 1, "title": "Namunaviy taqdimot", "content": "Bu tayyor namuna slaydi. Shu yerda tanlangan shablon ichida sarlavha, matn va umumiy ko'rinish qanday chiqishini ko'rasiz.", "image_prompt": ""},
+        {"slide": 2, "title": "Tuzilishi", "content": "Har bir shablonda sarlavha yuqorida, asosiy matn qulay o'qiladigan joyda va slayd pastida tartibli raqam ko'rinishida joylashadi.", "image_prompt": ""},
+        {"slide": 3, "title": "Keyingi qadam", "content": "Agar uslub yoqsa, menyuga qaytib shu shablon bilan AI rejimida yoki qo'lda o'zingizning taqdimotingizni yarating.", "image_prompt": ""},
+    ]
+    return topic, slides

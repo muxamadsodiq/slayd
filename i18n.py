@@ -28,15 +28,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
 
         # Main menu buttons
-        "menu_create":     "➕ Prezentatsiya yaratish",
+        "menu_create":     "✍️ Taqdimot yaratish (qo'lda)",
         "menu_templates":  "🎨 Shablon tanlash",
-        "menu_text":       "📄 Matndan slide qilish",
+        "menu_text":       "📄 Matn yoki fayldan slide",
         "menu_file":       "📎 Fayldan yaratish",
-        "menu_ai":         "🧠 AI yordamida yaratish",
+        "menu_ai":         "🧠 Taqdimot yaratish (AI bilan)",
         "menu_samples":    "📚 Tayyor namunalar",
         "menu_my":         "🗂 Mening ishlarim",
         "menu_recent":     "⭐️ Tayyor fayllar",
-        "menu_premium":    "💎 Premium",
         "menu_help":       "💬 Yordam",
         "menu_support":    "👨‍💻 Operator",
         "menu_share":      "🔗 Do'stlarga ulashish",
@@ -51,6 +50,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "yes":            "✅ Ha",
         "no":             "❌ Yo'q",
         "confirm":        "✅ Tasdiqlash",
+        "select":         "✅ Tanlash",
+        "prev":           "⬅️ Oldingi",
+        "next":           "➡️ Keyingi",
         "edit":           "✏️ Tahrirlash",
 
         # Create flow
@@ -97,10 +99,29 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "img_3":     "🖼️ Har 3 slaydga",
 
         # AI quick
-        "ai_intro":  "🧠 AI yordamida tezkor rejim.\n\nFaqat mavzuni yozing — qolganini bot o'zi tanlaydi (til, slayd soni, dizayn, rasmlar).",
+        "ai_intro":  "🧠 Tezkor AI rejim.\n\nFaqat mavzuni yozing — qolganini bot o'zi tanlaydi (til, slayd soni, dizayn, rasmlar).",
+        "manual_intro": "✍️ Qo'lda taqdimot yaratish.\n\nAvval mavzuni yuboring. Birinchi betda shu mavzu katta sarlavha bo'lib chiqadi.",
+        "manual_topic_invalid": "❌ Avval mavzuni yozib yuboring.",
+        "manual_choose_template": "🎨 Endi shu mavzu uchun shablon tanlang.",
+        "template_pick_hint": "🎨 Shablonlarni ko'rib chiqing va mosini tanlang.",
+        "manual_ask_slide_count": "🔢 Taqdimot nechta betdan iborat bo'lsin?\n\n1 dan 20 gacha raqam yuboring.",
+        "manual_slide_count_invalid": "❌ 1 dan 20 gacha butun son yuboring.",
+        "manual_ask_slide_text": "📄 {index}-bet matnini yuboring.\n\nSarlavhaga avtomatik ravishda mavzu yoziladi.",
+        "manual_slide_text_invalid": "❌ {index}-bet uchun matn yuboring.",
+        "manual_slide_title": "{deck_title} · {index}-bet",
+        "manual_generating": "⏳ Qo'lda yig'ilgan taqdimot tayyorlanmoqda...",
+        "manual_result_caption": (
+            "🎉 Taqdimotingiz tayyor!\n\n"
+            "📊 Sarlavha: {topic}\n"
+            "📄 Slaydlar: {count} ta\n"
+            "🎨 Shablon: {template}\n\n"
+            "✍️ Matnlar siz yuborgan ko'rinishda joylandi."
+        ),
+        "samples_intro": "📚 Namunaviy taqdimot uchun shablonni tanlang. Bot shu dizaynda tayyor misol yuboradi.",
 
         # Text to slides
-        "text_intro": "📄 Matndan slide qilish.\n\nMatningizni shu chatga yuboring (max {max_chars} belgi).",
+        "text_intro": "📄 Matn yoki fayldan slide qilish.\n\nMatn yuboring yoki Word, DOCX, TXT, PDF fayl tashlang.\nMatn limiti: {max_chars} belgi, fayl limiti: {max_mb} MB.",
+        "text_analysis_done": "🧠 Tahlil tugadi.\n\n📊 Mavzu: {topic}\n📄 Tavsiya qilingan slaydlar: {slide_count}\n\nEndi shablon tanlang.",
         "text_too_long": "❌ Matn juda uzun ({n} belgi). Hozirgi tarifda max {max_chars}.",
 
         # File to slides
@@ -127,11 +148,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "_To'lovni amalga oshirgach chek bilan operatorga yozing._"
         ),
         "quota_left":    "📊 Sizning kvota: {used}/{total} ishlatilgan.\nTarif: *{tier}*",
-        "quota_exceeded":(
-            "🚫 Bepul kvotangiz ({total}) tugadi.\n\n"
-            "💎 Premium'da ♾ cheksiz prezentatsiya.\n"
-            "👉 Asosiy menyudan «💎 Premium» ni bosing."
-        ),
+        "quota_exceeded":"🚫 Limit vaqtincha mavjud emas. Qayta urinib ko'ring.",
 
         # Help / FAQ
         "help_intro":   "💬 *Yordam — tez-tez beriladigan savollar*\n\nQuyidan tanlang:",
@@ -217,15 +234,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "⚡️ {quota} презентаций бесплатно, дальше — Premium.\n\n"
             "Выберите раздел 👇"
         ),
-        "menu_create":     "➕ Создать презентацию",
+        "menu_create":     "✍️ Создать вручную",
         "menu_templates":  "🎨 Шаблоны",
-        "menu_text":       "📄 Слайды из текста",
+        "menu_text":       "📄 Из текста или файла",
         "menu_file":       "📎 Из файла",
-        "menu_ai":         "🧠 AI режим",
+        "menu_ai":         "🧠 Создать с AI",
         "menu_samples":    "📚 Примеры",
         "menu_my":         "🗂 Мои работы",
         "menu_recent":     "⭐️ Готовые файлы",
-        "menu_premium":    "💎 Premium",
         "menu_help":       "💬 Помощь",
         "menu_support":    "👨‍💻 Оператор",
         "menu_share":      "🔗 Поделиться",
@@ -239,6 +255,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "yes":            "✅ Да",
         "no":             "❌ Нет",
         "confirm":        "✅ Подтвердить",
+        "select":         "✅ Выбрать",
+        "prev":           "⬅️ Назад",
+        "next":           "➡️ Далее",
         "edit":           "✏️ Изменить",
 
         "ask_topic":      "📝 Введите тему презентации:\n\nНапример: Искусственный интеллект, Маркетинг 2026",
@@ -281,7 +300,26 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "img_3":     "🖼️ Каждый 3-й слайд",
 
         "ai_intro":  "🧠 Быстрый AI режим.\n\nВведите только тему — остальное бот выберет сам.",
-        "text_intro": "📄 Слайды из текста.\n\nОтправьте текст сюда (макс {max_chars} символов).",
+        "manual_intro": "✍️ Ручное создание презентации.\n\nСначала отправьте тему. На первом слайде она будет крупным заголовком по центру.",
+        "manual_topic_invalid": "❌ Сначала отправьте тему.",
+        "manual_choose_template": "🎨 Теперь выберите шаблон для этой темы.",
+        "template_pick_hint": "🎨 Листайте шаблоны и выберите подходящий.",
+        "manual_ask_slide_count": "🔢 Сколько слайдов нужно?\n\nОтправьте число от 1 до 20.",
+        "manual_slide_count_invalid": "❌ Отправьте целое число от 1 до 20.",
+        "manual_ask_slide_text": "📄 Отправьте текст для слайда {index}.\n\nВ заголовке автоматически будет тема.",
+        "manual_slide_text_invalid": "❌ Отправьте текст для слайда {index}.",
+        "manual_slide_title": "{deck_title} · слайд {index}",
+        "manual_generating": "⏳ Собираем презентацию из ваших текстов...",
+        "manual_result_caption": (
+            "🎉 Презентация готова!\n\n"
+            "📊 Заголовок: {topic}\n"
+            "📄 Слайдов: {count}\n"
+            "🎨 Шаблон: {template}\n\n"
+            "✍️ Тексты взяты из ваших сообщений."
+        ),
+        "samples_intro": "📚 Выберите шаблон для примера. Бот отправит готовую демонстрационную презентацию в этом стиле.",
+        "text_intro": "📄 Слайды из текста или файла.\n\nОтправьте текст или Word, DOCX, TXT, PDF файл.\nЛимит текста: {max_chars}, лимит файла: {max_mb} МБ.",
+        "text_analysis_done": "🧠 Анализ завершён.\n\n📊 Тема: {topic}\n📄 Рекомендуемое число слайдов: {slide_count}\n\nТеперь выберите шаблон.",
         "text_too_long": "❌ Текст слишком длинный ({n}). Макс {max_chars}.",
         "file_intro": "📎 Презентация из файла.\n\nОтправьте PDF, Word (.docx) или TXT.\nМакс размер: {max_mb} МБ.",
         "file_unsupported": "❌ Формат не поддерживается. Только PDF, DOCX, TXT.",
@@ -303,10 +341,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "💳 Оплата: `{card}`\n📞 Менеджер: {phone}"
         ),
         "quota_left":    "📊 Квота: {used}/{total} | Тариф: *{tier}*",
-        "quota_exceeded":(
-            "🚫 Бесплатная квота ({total}) исчерпана.\n\n"
-            "💎 В Premium — безлимит. Жмите «💎 Premium» в меню."
-        ),
+        "quota_exceeded":"🚫 Ограничение сейчас отключено. Попробуйте ещё раз.",
 
         "help_intro":   "💬 *Помощь — частые вопросы*",
         "faq_how":      "🤖 Как работает бот?",
@@ -362,15 +397,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "⚡️ {quota} free presentations, then Premium.\n\n"
             "Pick a section 👇"
         ),
-        "menu_create":     "➕ Create presentation",
+        "menu_create":     "✍️ Create manually",
         "menu_templates":  "🎨 Templates",
-        "menu_text":       "📄 Slides from text",
+        "menu_text":       "📄 From text or file",
         "menu_file":       "📎 From file",
-        "menu_ai":         "🧠 AI quick mode",
+        "menu_ai":         "🧠 Create with AI",
         "menu_samples":    "📚 Samples",
         "menu_my":         "🗂 My work",
         "menu_recent":     "⭐️ Recent files",
-        "menu_premium":    "💎 Premium",
         "menu_help":       "💬 Help",
         "menu_support":    "👨‍💻 Operator",
         "menu_share":      "🔗 Invite friends",
@@ -384,6 +418,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "yes":            "✅ Yes",
         "no":             "❌ No",
         "confirm":        "✅ Confirm",
+        "select":         "✅ Select",
+        "prev":           "⬅️ Previous",
+        "next":           "➡️ Next",
         "edit":           "✏️ Edit",
 
         "ask_topic":      "📝 Enter the topic:\n\nExamples: Artificial intelligence, Marketing 2026",
@@ -426,7 +463,26 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "img_3":     "🖼️ Every 3rd",
 
         "ai_intro":  "🧠 Quick AI mode.\n\nJust send the topic — the bot picks everything else.",
-        "text_intro": "📄 Slides from text.\n\nPaste your text (max {max_chars} chars).",
+        "manual_intro": "✍️ Manual presentation builder.\n\nSend the topic first. The first slide will show it as a large centered title.",
+        "manual_topic_invalid": "❌ Send the topic first.",
+        "manual_choose_template": "🎨 Now choose a template for this topic.",
+        "template_pick_hint": "🎨 Browse the templates and select the one you want.",
+        "manual_ask_slide_count": "🔢 How many slides do you need?\n\nSend a number from 1 to 20.",
+        "manual_slide_count_invalid": "❌ Send a whole number from 1 to 20.",
+        "manual_ask_slide_text": "📄 Send the text for slide {index}.\n\nThe topic will be used automatically as the title.",
+        "manual_slide_text_invalid": "❌ Send the text for slide {index}.",
+        "manual_slide_title": "{deck_title} · slide {index}",
+        "manual_generating": "⏳ Building your manual presentation...",
+        "manual_result_caption": (
+            "🎉 Your presentation is ready!\n\n"
+            "📊 Title: {topic}\n"
+            "📄 Slides: {count}\n"
+            "🎨 Template: {template}\n\n"
+            "✍️ The deck uses the text you provided."
+        ),
+        "samples_intro": "📚 Choose a template for a sample deck. The bot will send a ready-made example in that style.",
+        "text_intro": "📄 Slides from text or file.\n\nSend text or upload a Word, DOCX, TXT, or PDF file.\nText limit: {max_chars} chars, file limit: {max_mb} MB.",
+        "text_analysis_done": "🧠 Analysis complete.\n\n📊 Topic: {topic}\n📄 Recommended slide count: {slide_count}\n\nNow choose a template.",
         "text_too_long": "❌ Text too long ({n}). Max {max_chars}.",
         "file_intro": "📎 Presentation from a file.\n\nSend PDF, Word (.docx), or TXT.\nMax: {max_mb} MB.",
         "file_unsupported": "❌ Unsupported format. PDF / DOCX / TXT only.",
@@ -448,10 +504,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "💳 Card: `{card}`\n📞 Sales: {phone}"
         ),
         "quota_left":    "📊 Quota: {used}/{total} | Plan: *{tier}*",
-        "quota_exceeded":(
-            "🚫 Free quota ({total}) used up.\n\n"
-            "💎 Premium = unlimited. Tap «💎 Premium» in the menu."
-        ),
+        "quota_exceeded":"🚫 Limits are currently disabled. Please try again.",
 
         "help_intro":   "💬 *Help — FAQ*",
         "faq_how":      "🤖 How does the bot work?",

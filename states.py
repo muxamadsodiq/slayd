@@ -19,9 +19,16 @@ class AiQuickStates(StatesGroup):
     waiting_topic = State()
 
 
+class ManualPresentationStates(StatesGroup):
+    waiting_topic = State()
+    waiting_template = State()
+    waiting_slide_count = State()
+    waiting_slide_text = State()
+
+
 class TextToSlidesStates(StatesGroup):
     waiting_text = State()
-    waiting_slide_count = State()
+    waiting_words_per_slide = State()
     waiting_template = State()
 
 

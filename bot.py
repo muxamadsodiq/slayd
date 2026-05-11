@@ -12,6 +12,7 @@ from handlers import (
     file_to_slides,
     info_screens,
     main_menu,
+    manual_presentation,
     my_presentations,
     presentation,
     start,
@@ -60,6 +61,7 @@ async def main() -> None:
     dp.include_router(start.router)
     dp.include_router(presentation.router)
     dp.include_router(ai_quick.router)
+    dp.include_router(manual_presentation.router)
     dp.include_router(text_to_slides.router)
     dp.include_router(file_to_slides.router)
     dp.include_router(support.router)

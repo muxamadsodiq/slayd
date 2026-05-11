@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from aiogram import F, Router
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, FSInputFile, InputMediaPhoto, Message
+from aiogram.types import CallbackQuery, Message
 import os
 
 from config import (
@@ -26,6 +26,8 @@ from services.db import (
     referral_stats,
     set_ui_lang,
 )
+from services.generator import run_manual_presentation_pipeline, sample_slides_for_lang
+from handlers.template_picker import send_template_picker, update_template_picker
 
 router = Router(name="info_screens")
 
@@ -156,22 +158,8 @@ async def show_template_catalog(message: Message, *,
     if user_id is None:
         user_id = message.from_user.id
     ui_lang = await _ui_lang(user_id)
-    media = [
-        InputMediaPhoto(media=FSInputFile(os.path.join(PREVIEWS_DIR, f"template_{i}.png")),
-                        caption=name)
-        for i, name in [
-            (1, "1️⃣ Aurora"),
-            (2, "2️⃣ Sunset"),
-            (3, "3️⃣ Forest"),
-            (4, "4️⃣ Midnight Gold"),
-            (5, "5️⃣ Ocean"),
-        ]
-    ]
-    await message.answer_media_group(media)
-    await message.answer(
-        t("ask_template", ui_lang) + " (" + t("menu_create", ui_lang) + ")",
-        reply_markup=main_menu_keyboard(ui_lang),
-    )
+    await message.answer(t("ask_template", ui_lang) + " (" + t("menu_create", ui_lang) + ")")
+    await send_template_picker(message, lang=ui_lang, prefix="catalog_template", index=1)
 
 
 # --------------------------------------------------------------------------- #
@@ -182,9 +170,70 @@ async def show_samples(message: Message, *, user_id: int | None = None) -> None:
     if user_id is None:
         user_id = message.from_user.id
     ui_lang = await _ui_lang(user_id)
-    body = {
-        "uz": "📚 Tayyor namunalar tez orada qo'shiladi.\n\nHozircha «➕ Prezentatsiya yaratish» tugmasidan foydalaning.",
-        "ru": "📚 Готовые примеры скоро будут. Пока создайте свою через «➕ Создать».",
-        "en": "📚 Sample gallery is coming soon. For now, tap «➕ Create».",
-    }.get(ui_lang, "")
-    await message.answer(body, reply_markup=main_menu_keyboard(ui_lang))
+    await message.answer(
+        t("samples_intro", ui_lang),
+    )
+    await send_template_picker(message, lang=ui_lang, prefix="sample_template", index=1)
+
+
+@router.callback_query(F.data.startswith("catalog_template_nav_"))
+async def cb_catalog_template_nav(query: CallbackQuery) -> None:
+    await query.answer()
+    ui_lang = await _ui_lang(query.from_user.id)
+    try:
+        template_id = int(query.data.rsplit("_", 1)[1])
+    except (ValueError, IndexError):
+        await query.answer(t("invalid_choice", ui_lang), show_alert=False)
+        return
+    await update_template_picker(query.message, lang=ui_lang, prefix="catalog_template", index=template_id)
+
+
+@router.callback_query(F.data.startswith("catalog_template_select_"))
+async def cb_catalog_template_select(query: CallbackQuery) -> None:
+    await query.answer()
+    ui_lang = await _ui_lang(query.from_user.id)
+    await query.message.answer(
+        t("again_prompt", ui_lang),
+        reply_markup=main_menu_keyboard(ui_lang),
+    )
+
+
+@router.callback_query(F.data.startswith("sample_template_nav_"))
+async def cb_sample_template_nav(query: CallbackQuery) -> None:
+    await query.answer()
+    ui_lang = await _ui_lang(query.from_user.id)
+    try:
+        template_id = int(query.data.rsplit("_", 1)[1])
+    except (ValueError, IndexError):
+        await query.answer(t("invalid_choice", ui_lang), show_alert=False)
+        return
+    await update_template_picker(query.message, lang=ui_lang, prefix="sample_template", index=template_id)
+
+
+@router.callback_query(F.data.startswith("sample_template_select_"))
+async def cb_sample_template(query: CallbackQuery) -> None:
+    await query.answer()
+    ui_lang = await _ui_lang(query.from_user.id)
+    try:
+        template_id = int(query.data.rsplit("_", 1)[1])
+    except (ValueError, IndexError):
+        await query.message.answer(t("invalid_choice", ui_lang))
+        return
+
+    topic, slides = sample_slides_for_lang(ui_lang)
+    await run_manual_presentation_pipeline(
+        chat_message=query.message,
+        bot=query.bot,
+        user_id=query.from_user.id,
+        ui_lang=ui_lang,
+        topic=topic,
+        slides=slides,
+        template_id=template_id,
+        source="sample",
+        count_quota=False,
+        save_record=False,
+    )
+    await query.message.answer(
+        t("again_prompt", ui_lang),
+        reply_markup=main_menu_keyboard(ui_lang),
+    )

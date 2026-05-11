@@ -179,3 +179,35 @@ async def suggest_topic_from_text(text: str, language: str = "uz") -> str:
     except Exception as exc:  # noqa: BLE001
         logger.warning("Topic suggestion failed: %s", exc)
         return "Presentation"
+
+
+async def suggest_slide_count_from_text(text: str) -> int:
+    """Ask Groq for a sensible slide count based on source length and structure."""
+    snippet = text[:12000]
+    prompt = (
+        "You are estimating how many presentation slides are needed for a source text. "
+        "Return ONLY one integer from 3 to 20. "
+        "Use fewer slides for short text and more for long structured text.\n\n"
+        f"TEXT:\n{snippet}"
+    )
+
+    def _call():
+        resp = _client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2,
+            max_tokens=10,
+        )
+        return resp.choices[0].message.content.strip()
+
+    try:
+        raw = await asyncio.to_thread(_call)
+        match = re.search(r"\d+", raw)
+        if match:
+            value = int(match.group())
+            return max(3, min(20, value))
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Slide count suggestion failed: %s", exc)
+
+    approx = max(3, min(20, len(text) // 900))
+    return approx

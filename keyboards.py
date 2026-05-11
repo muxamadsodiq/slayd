@@ -7,6 +7,15 @@ from aiogram.types import (
 from i18n import t
 
 
+TEMPLATE_NAMES = {
+    1: "1️⃣ Aurora",
+    2: "2️⃣ Sunset",
+    3: "3️⃣ Forest",
+    4: "4️⃣ Midnight Gold",
+    5: "5️⃣ Ocean",
+}
+
+
 # --------------------------------------------------------------------------- #
 # Initial language picker (shown once, on /start)                              #
 # --------------------------------------------------------------------------- #
@@ -26,7 +35,6 @@ def initial_language_keyboard() -> InlineKeyboardMarkup:
 def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
     """Asosiy menyu — barcha tugmalar inline."""
     rows = [
-        [InlineKeyboardButton(text=t("menu_create", lang), callback_data="nav_create")],
         [
             InlineKeyboardButton(text=t("menu_ai",   lang), callback_data="nav_ai"),
             InlineKeyboardButton(text=t("menu_text", lang), callback_data="nav_text"),
@@ -41,7 +49,6 @@ def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton(text=t("menu_recent",  lang), callback_data="nav_recent"),
-            InlineKeyboardButton(text=t("menu_premium", lang), callback_data="nav_premium"),
         ],
         [
             InlineKeyboardButton(text=t("menu_help",    lang), callback_data="nav_help"),
@@ -51,6 +58,7 @@ def main_menu_keyboard(lang: str) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text=t("menu_share",    lang), callback_data="nav_share"),
             InlineKeyboardButton(text=t("menu_settings",lang), callback_data="nav_settings"),
         ],
+        [InlineKeyboardButton(text=t("menu_create", lang), callback_data="nav_create")],
     ]
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -118,17 +126,36 @@ def images_keyboard(lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[row1, row2])
 
 
-def template_keyboard() -> InlineKeyboardMarkup:
+def template_keyboard(prefix: str = "template") -> InlineKeyboardMarkup:
     row1 = [
-        InlineKeyboardButton(text="1️⃣ Aurora",  callback_data="template_1"),
-        InlineKeyboardButton(text="2️⃣ Sunset",  callback_data="template_2"),
-        InlineKeyboardButton(text="3️⃣ Forest",  callback_data="template_3"),
+        InlineKeyboardButton(text="1️⃣ Aurora",  callback_data=f"{prefix}_1"),
+        InlineKeyboardButton(text="2️⃣ Sunset",  callback_data=f"{prefix}_2"),
+        InlineKeyboardButton(text="3️⃣ Forest",  callback_data=f"{prefix}_3"),
     ]
     row2 = [
-        InlineKeyboardButton(text="4️⃣ Midnight", callback_data="template_4"),
-        InlineKeyboardButton(text="5️⃣ Ocean",    callback_data="template_5"),
+        InlineKeyboardButton(text="4️⃣ Midnight", callback_data=f"{prefix}_4"),
+        InlineKeyboardButton(text="5️⃣ Ocean",    callback_data=f"{prefix}_5"),
     ]
     return InlineKeyboardMarkup(inline_keyboard=[row1, row2])
+
+
+def template_browser_keyboard(prefix: str, index: int, lang: str) -> InlineKeyboardMarkup:
+    prev_index = 5 if index <= 1 else index - 1
+    next_index = 1 if index >= 5 else index + 1
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=t("prev", lang), callback_data=f"{prefix}_nav_{prev_index}"),
+                InlineKeyboardButton(text=t("next", lang), callback_data=f"{prefix}_nav_{next_index}"),
+            ],
+            [
+                InlineKeyboardButton(
+                    text=t("select", lang),
+                    callback_data=f"{prefix}_select_{index}",
+                )
+            ],
+        ]
+    )
 
 
 def restart_keyboard(lang: str) -> InlineKeyboardMarkup:

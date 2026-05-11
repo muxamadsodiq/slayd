@@ -1,5 +1,5 @@
 BOT_TOKEN = ""
-GROQ_API_KEY = "toekn"
+GROQ_API_KEY = ""
 
 PREVIEWS_DIR = "previews"
 OUTPUTS_DIR = "outputs"
@@ -14,9 +14,9 @@ ADMIN_IDS: list[int] = []
 SUPPORT_CHAT_ID: int | None = None
 
 # Quota policy
-FREE_MONTHLY_QUOTA = 3
+FREE_MONTHLY_QUOTA = 99999
 TIER_QUOTAS = {
-    "free": 3,
+    "free": 99999,
     "standard": 30,
     "premium": 9999,
     "business": 99999,
@@ -40,4 +40,4 @@ PAYMENT_PHONE = "+998 90 000 00 00"
 PAYMENT_CARD = "8600 0000 0000 0000"
 
 # Bot username (used in referral deep links). Set to your real @username.
-BOT_USERNAME = "torent2mebot"
+BOT_USERNAME = "Vpnn_botme_bot"

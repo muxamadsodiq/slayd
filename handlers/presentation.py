@@ -2,14 +2,10 @@
 from __future__ import annotations
 
 import logging
-import os
-
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, FSInputFile, InputMediaPhoto, Message
-
-from config import PREVIEWS_DIR
+from aiogram.types import CallbackQuery, Message
 from i18n import t
 from keyboards import (
     content_language_keyboard,
@@ -17,12 +13,12 @@ from keyboards import (
     images_keyboard,
     main_menu_keyboard,
     slide_count_keyboard,
-    template_keyboard,
     words_keyboard,
 )
 from services.db import get_user, quota_remaining
 from services.generator import run_generation_pipeline
 from states import PresentationStates
+from handlers.template_picker import send_template_picker, update_template_picker
 
 logger = logging.getLogger(__name__)
 router = Router(name="presentation")
@@ -163,26 +159,29 @@ async def receive_images(query: CallbackQuery, state: FSMContext) -> None:
 
     await state.update_data(image_interval=interval)
     await state.set_state(PresentationStates.waiting_template)
-
-    media = [
-        InputMediaPhoto(media=FSInputFile(os.path.join(PREVIEWS_DIR, "template_1.png")), caption="1️⃣ Aurora"),
-        InputMediaPhoto(media=FSInputFile(os.path.join(PREVIEWS_DIR, "template_2.png")), caption="2️⃣ Sunset"),
-        InputMediaPhoto(media=FSInputFile(os.path.join(PREVIEWS_DIR, "template_3.png")), caption="3️⃣ Forest"),
-        InputMediaPhoto(media=FSInputFile(os.path.join(PREVIEWS_DIR, "template_4.png")), caption="4️⃣ Midnight Gold"),
-        InputMediaPhoto(media=FSInputFile(os.path.join(PREVIEWS_DIR, "template_5.png")), caption="5️⃣ Ocean"),
-    ]
-    await query.message.answer_media_group(media)
-    await query.message.answer(t("ask_template", ui_lang),
-                               reply_markup=template_keyboard())
+    await query.message.answer(t("ask_template", ui_lang))
+    await send_template_picker(query.message, lang=ui_lang, prefix="presentation_template", index=1)
 
 
 # Step 7 — template & generate
-@router.callback_query(PresentationStates.waiting_template, F.data.startswith("template_"))
+@router.callback_query(PresentationStates.waiting_template, F.data.startswith("presentation_template_nav_"))
+async def navigate_template(query: CallbackQuery) -> None:
+    await query.answer()
+    ui_lang = await _ui_lang(query.from_user.id)
+    try:
+        template_id = int(query.data.rsplit("_", 1)[1])
+    except (ValueError, IndexError):
+        await query.answer(t("invalid_choice", ui_lang), show_alert=False)
+        return
+    await update_template_picker(query.message, lang=ui_lang, prefix="presentation_template", index=template_id)
+
+
+@router.callback_query(PresentationStates.waiting_template, F.data.startswith("presentation_template_select_"))
 async def receive_template(query: CallbackQuery, state: FSMContext) -> None:
     await query.answer()
     ui_lang = await _ui_lang(query.from_user.id)
     try:
-        template_id = int(query.data.split("_", 1)[1])
+        template_id = int(query.data.rsplit("_", 1)[1])
     except (ValueError, IndexError):
         await query.message.answer(t("invalid_choice", ui_lang))
         return

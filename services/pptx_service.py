@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.util import Inches, Pt
 
 from config import OUTPUTS_DIR, PREVIEWS_DIR
@@ -115,9 +115,16 @@ def _add_textbox(slide, left, top, width, height, text, *, size, color_hex,
     tf = box.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = anchor
+    tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+    tf.margin_left = Inches(0.08)
+    tf.margin_right = Inches(0.08)
+    tf.margin_top = Inches(0.04)
+    tf.margin_bottom = Inches(0.04)
     tf.text = text
     for paragraph in tf.paragraphs:
         paragraph.alignment = align
+        paragraph.space_after = Pt(4)
+        paragraph.line_spacing = 1.1
         for run in paragraph.runs:
             run.font.name = font_name
             run.font.size = Pt(size)
@@ -145,10 +152,10 @@ def _content_layout(top: float, bottom: float, with_image: bool):
     """
     height = bottom - top
     if with_image:
-        content = (0.5, top, 6.0, height)
-        image = (6.9, top + 0.1, 5.9, height - 0.2)
+        content = (0.55, top, 5.8, height)
+        image = (6.85, top + 0.12, 5.75, height - 0.24)
         return content, image
-    return (0.5, top, 12.3, height), None
+    return (0.55, top, 12.0, height), None
 
 
 def _page_number_box(slide, slide_data, total, color_hex):
@@ -156,6 +163,26 @@ def _page_number_box(slide, slide_data, total, color_hex):
         slide, Inches(11.8), Inches(7), Inches(1.3), Inches(0.4),
         f"{slide_data['slide']} / {total}",
         size=12, color_hex=color_hex, align=PP_ALIGN.RIGHT, bold=True,
+    )
+
+
+def _is_title_only_slide(slide_data) -> bool:
+    return not str(slide_data.get("content", "")).strip()
+
+
+def _add_center_title(slide, title: str, color_hex: str):
+    _add_textbox(
+        slide,
+        Inches(0.9),
+        Inches(1.8),
+        Inches(11.5),
+        Inches(2.4),
+        title,
+        size=38,
+        color_hex=color_hex,
+        bold=True,
+        align=PP_ALIGN.CENTER,
+        anchor=MSO_ANCHOR.MIDDLE,
     )
 
 
@@ -220,6 +247,10 @@ def _aurora_decor(slide):
 
 def _build_aurora(slide, slide_data, total, with_images):
     _aurora_decor(slide)
+    if _is_title_only_slide(slide_data):
+        _add_center_title(slide, slide_data["title"], AURORA["title"])
+        _page_number_box(slide, slide_data, total, AURORA["page"])
+        return
     _add_textbox(slide, Inches(0.5), Inches(0.6), Inches(9.5), Inches(1.4),
                  slide_data["title"], size=40, color_hex=AURORA["title"], bold=True,
                  anchor=MSO_ANCHOR.MIDDLE)
@@ -287,6 +318,10 @@ def _sunset_decor(slide):
 
 def _build_sunset(slide, slide_data, total, with_images):
     _sunset_decor(slide)
+    if _is_title_only_slide(slide_data):
+        _add_center_title(slide, slide_data["title"], SUNSET["title"])
+        _page_number_box(slide, slide_data, total, SUNSET["page"])
+        return
     _add_textbox(slide, Inches(0.4), Inches(0.6), Inches(9.0), Inches(1.4),
                  slide_data["title"], size=40, color_hex=SUNSET["title"], bold=True,
                  anchor=MSO_ANCHOR.MIDDLE)
@@ -356,6 +391,10 @@ def _forest_decor(slide):
 
 def _build_forest(slide, slide_data, total, with_images):
     _forest_decor(slide)
+    if _is_title_only_slide(slide_data):
+        _add_center_title(slide, slide_data["title"], FOREST["title"])
+        _page_number_box(slide, slide_data, total, FOREST["page"])
+        return
     _add_textbox(slide, Inches(0.5), Inches(2.7), Inches(12), Inches(1.1),
                  slide_data["title"], size=40, color_hex=FOREST["title"], bold=True)
 
@@ -426,6 +465,10 @@ def _midnight_decor(slide):
 
 def _build_midnight(slide, slide_data, total, with_images):
     _midnight_decor(slide)
+    if _is_title_only_slide(slide_data):
+        _add_center_title(slide, slide_data["title"], MIDNIGHT["title"])
+        _page_number_box(slide, slide_data, total, MIDNIGHT["page"])
+        return
     _add_textbox(slide, Inches(0.5), Inches(0.85), Inches(11), Inches(1.1),
                  slide_data["title"], size=40, color_hex=MIDNIGHT["title"], bold=True,
                  anchor=MSO_ANCHOR.MIDDLE)
@@ -498,6 +541,10 @@ def _ocean_decor(slide):
 
 def _build_ocean(slide, slide_data, total, with_images):
     _ocean_decor(slide)
+    if _is_title_only_slide(slide_data):
+        _add_center_title(slide, slide_data["title"], OCEAN["title"])
+        _page_number_box(slide, slide_data, total, "#FFFFFF")
+        return
     _add_textbox(slide, Inches(0.5), Inches(0.6), Inches(11.0), Inches(1.4),
                  slide_data["title"], size=40, color_hex=OCEAN["title"], bold=True,
                  anchor=MSO_ANCHOR.MIDDLE)

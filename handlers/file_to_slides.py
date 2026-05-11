@@ -12,13 +12,13 @@ from i18n import t
 from keyboards import (
     main_menu_keyboard,
     slide_count_keyboard,
-    template_keyboard,
 )
 from services.db import get_user, quota_remaining
 from services.file_service import detect_extension, extract_text, file_size_mb
 from services.generator import run_generation_pipeline
 from services.groq_service import suggest_topic_from_text
 from states import FileToSlidesStates
+from handlers.template_picker import send_template_picker, update_template_picker
 
 logger = logging.getLogger(__name__)
 router = Router(name="file_to_slides")
@@ -118,16 +118,28 @@ async def receive_slide_count(query: CallbackQuery, state: FSMContext) -> None:
 
     await state.update_data(slide_count=slide_count)
     await state.set_state(FileToSlidesStates.waiting_template)
-    await query.message.answer(t("ask_template", ui_lang),
-                               reply_markup=template_keyboard())
+    await query.message.answer(t("ask_template", ui_lang))
+    await send_template_picker(query.message, lang=ui_lang, prefix="file_template", index=1)
 
 
-@router.callback_query(FileToSlidesStates.waiting_template, F.data.startswith("template_"))
+@router.callback_query(FileToSlidesStates.waiting_template, F.data.startswith("file_template_nav_"))
+async def navigate_template(query: CallbackQuery) -> None:
+    await query.answer()
+    ui_lang = await _ui_lang(query.from_user.id)
+    try:
+        template_id = int(query.data.rsplit("_", 1)[1])
+    except (ValueError, IndexError):
+        await query.answer(t("invalid_choice", ui_lang), show_alert=False)
+        return
+    await update_template_picker(query.message, lang=ui_lang, prefix="file_template", index=template_id)
+
+
+@router.callback_query(FileToSlidesStates.waiting_template, F.data.startswith("file_template_select_"))
 async def receive_template(query: CallbackQuery, state: FSMContext) -> None:
     await query.answer()
     ui_lang = await _ui_lang(query.from_user.id)
     try:
-        template_id = int(query.data.split("_", 1)[1])
+        template_id = int(query.data.rsplit("_", 1)[1])
     except (ValueError, IndexError):
         await query.message.answer(t("invalid_choice", ui_lang))
         return
